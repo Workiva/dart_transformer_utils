@@ -40,16 +40,20 @@ void main() {
 
     test('returns path with "package" scheme for lib file', () {
       var assetId = AssetId('transformer_utils', 'lib/transformer_utils.dart');
-      expect(assetIdToPackageUri(assetId),
-          Uri.parse('package:transformer_utils/transformer_utils.dart'));
+      expect(
+        assetIdToPackageUri(assetId),
+        Uri.parse('package:transformer_utils/transformer_utils.dart'),
+      );
     });
   });
 
   group('getSpanForNode()', () {
     test('should get node but skip comment and meta by default', () {
       var sourceFile = SourceFile.fromString(sourceFileText);
-      var unit =
-          parseString(content: sourceFileText, throwIfDiagnostics: false).unit;
+      var unit = parseString(
+        content: sourceFileText,
+        throwIfDiagnostics: false,
+      ).unit;
       var annotatedNode = unit.childEntities.last as AstNode;
       var span = getSpanForNode(sourceFile, annotatedNode);
       expect(span.text, 'var varWithCommentAndMeta = "annotated";');
@@ -57,24 +61,32 @@ void main() {
 
     test('should not skip comment and meta if skip is false', () {
       var sourceFile = SourceFile.fromString(sourceFileText);
-      var unit =
-          parseString(content: sourceFileText, throwIfDiagnostics: false).unit;
+      var unit = parseString(
+        content: sourceFileText,
+        throwIfDiagnostics: false,
+      ).unit;
       var annotatedNode = unit.childEntities.last as AstNode;
-      var span = getSpanForNode(sourceFile, annotatedNode,
-          skipCommentAndMetadata: false);
+      var span = getSpanForNode(
+        sourceFile,
+        annotatedNode,
+        skipCommentAndMetadata: false,
+      );
       expect(
-          span.text,
-          [
-            '/// Comment',
-            '@Annotation()',
-            'var varWithCommentAndMeta = "annotated";'
-          ].join('\n'));
+        span.text,
+        [
+          '/// Comment',
+          '@Annotation()',
+          'var varWithCommentAndMeta = "annotated";',
+        ].join('\n'),
+      );
     });
 
     test('should return the whole span if the node is not annotated', () {
       var sourceFile = SourceFile.fromString(sourceFileText);
-      var unit =
-          parseString(content: sourceFileText, throwIfDiagnostics: false).unit;
+      var unit = parseString(
+        content: sourceFileText,
+        throwIfDiagnostics: false,
+      ).unit;
       var plainNode = unit.childEntities.first as AstNode;
       var span = getSpanForNode(sourceFile, plainNode);
       expect(span.text, 'var plainVar = "plain";');

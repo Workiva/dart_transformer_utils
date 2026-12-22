@@ -22,14 +22,16 @@ class TestAnnotation {
   final named;
   final namedConstructorOnly;
   const TestAnnotation(this.positional, {this.named})
-      : namedConstructorOnly = null;
+    : namedConstructorOnly = null;
   const TestAnnotation.namedConstructor({this.namedConstructorOnly})
-      : positional = null,
-        named = null;
+    : positional = null,
+      named = null;
 }
 
-ConstructorDeclaration? getConstructor(ClassDeclaration classDecl,
-    {String? name}) {
+ConstructorDeclaration? getConstructor(
+  ClassDeclaration classDecl, {
+  String? name,
+}) {
   for (var member in classDecl.members) {
     if (member is ConstructorDeclaration && member.name?.lexeme == name) {
       return member;
@@ -58,7 +60,9 @@ MethodDeclaration? getMethodByName(ClassDeclaration classDecl, String name) {
 }
 
 T parseAndGetSingleMember<T extends CompilationUnitMember>(String source) {
-  var compilationUnit =
-      parseString(content: source, throwIfDiagnostics: false).unit;
+  var compilationUnit = parseString(
+    content: source,
+    throwIfDiagnostics: false,
+  ).unit;
   return compilationUnit.declarations.single as T;
 }

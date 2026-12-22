@@ -22,8 +22,10 @@ main() {
   group('stringLiteral()', () {
     test('optionally quotes strings', () {
       expect(stringLiteral('unquoted', quote: false), "unquoted");
-      expect(stringLiteral('unquoted', useSingleQuote: true, quote: false),
-          'unquoted');
+      expect(
+        stringLiteral('unquoted', useSingleQuote: true, quote: false),
+        'unquoted',
+      );
       expect(stringLiteral('quoted'), "'quoted'");
       expect(stringLiteral('quoted', useSingleQuote: false), '"quoted"');
     });
@@ -108,11 +110,16 @@ main() {
       expect(stringLiteral('\u001e', quote: false), '\\u001e');
       expect(stringLiteral('\u001f', quote: false), '\\u001f');
       expect(
-          stringLiteral('Got \b, \f, \n, \r, \t, \u0000, \\, and ".',
-              quote: false),
-          'Got \\b, \\f, \\n, \\r, \\t, \\u0000, \\\\, and ".');
-      expect(stringLiteral('Got \b\f\n\r\t\u0000\\".', quote: false),
-          'Got \\b\\f\\n\\r\\t\\u0000\\\\".');
+        stringLiteral(
+          'Got \b, \f, \n, \r, \t, \u0000, \\, and ".',
+          quote: false,
+        ),
+        'Got \\b, \\f, \\n, \\r, \\t, \\u0000, \\\\, and ".',
+      );
+      expect(
+        stringLiteral('Got \b\f\n\r\t\u0000\\".', quote: false),
+        'Got \\b\\f\\n\\r\\t\\u0000\\\\".',
+      );
     });
 
     test('writes the null literal for an input of null', () {

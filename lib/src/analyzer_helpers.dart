@@ -33,8 +33,9 @@ String copyClassMember(ClassMember? member, String body) {
     return _copyMethodDeclaration(member, body);
   }
   throw UnsupportedError(
-      'Unsupported class member type: ${member.runtimeType}. '
-      'Only FieldDeclaration and MethodDeclaration are supported.');
+    'Unsupported class member type: ${member.runtimeType}. '
+    'Only FieldDeclaration and MethodDeclaration are supported.',
+  );
 }
 
 /// Finds and returns all declarations within a compilation [unit] that are
@@ -44,7 +45,9 @@ String copyClassMember(ClassMember? member, String body) {
 /// returned [DeclarationWithMeta] instance with the asset in which it is
 /// located by passing in an [assetId].
 Iterable<CompilationUnitMember> getDeclarationsAnnotatedBy(
-    CompilationUnit unit, Type annotation) {
+  CompilationUnit unit,
+  Type annotation,
+) {
   var annotationName = _getReflectedName(annotation);
   return unit.declarations.where((member) {
     return member.metadata.any((meta) => meta.name.name == annotationName);
@@ -62,8 +65,10 @@ Iterable<CompilationUnitMember> getDeclarationsAnnotatedBy(
 ///   * [BooleanLiteral]
 ///   * [IntegerLiteral]
 ///   * [NullLiteral]
-dynamic getValue(Expression expression,
-    {dynamic onUnsupportedExpression(Expression expression)?}) {
+dynamic getValue(
+  Expression expression, {
+  dynamic onUnsupportedExpression(Expression expression)?,
+}) {
   if (expression is StringLiteral) {
     var value = expression.stringValue;
     if (value != null) {
@@ -81,16 +86,19 @@ dynamic getValue(Expression expression,
     return onUnsupportedExpression(expression);
   }
 
-  throw UnsupportedError('Unsupported expression: $expression. '
-      'Must be a uninterpolated string, boolean, integer, or null literal.');
+  throw UnsupportedError(
+    'Unsupported expression: $expression. '
+    'Must be a uninterpolated string, boolean, integer, or null literal.',
+  );
 }
 
 /// Returns the first annotation AST node on [member] of type [annotationType],
 /// or null if no matching annotations are found.
 Annotation? getMatchingAnnotation(AnnotatedNode member, Type annotationType) {
   // Be sure to use `originalDeclaration` so that generic parameters work.
-  final classMirror = mirrors.reflectClass(annotationType).originalDeclaration
-      as mirrors.ClassMirror;
+  final classMirror =
+      mirrors.reflectClass(annotationType).originalDeclaration
+          as mirrors.ClassMirror;
   String className = mirrors.MirrorSystem.getName(classMirror.simpleName);
 
   // Find the annotation that matches [type]'s name.
@@ -105,8 +113,11 @@ Annotation? getMatchingAnnotation(AnnotatedNode member, Type annotationType) {
 /// Annotation constructors are currently limited to the values supported by [getValue].
 ///
 /// Naively assumes that the name of the [annotationType] class is canonical.
-dynamic instantiateAnnotation(AnnotatedNode member, Type annotationType,
-    {dynamic onUnsupportedArgument(Expression argument)?}) {
+dynamic instantiateAnnotation(
+  AnnotatedNode member,
+  Type annotationType, {
+  dynamic onUnsupportedArgument(Expression argument)?,
+}) {
   final matchingAnnotation = getMatchingAnnotation(member, annotationType);
 
   // If no annotation is found, return null.
@@ -132,13 +143,17 @@ dynamic instantiateAnnotation(AnnotatedNode member, Type annotationType,
 
     if (argument is NamedExpression) {
       var name = argument.name.label.name;
-      var value = getValue(argument.expression,
-          onUnsupportedExpression: onUnsupportedExpression);
+      var value = getValue(
+        argument.expression,
+        onUnsupportedExpression: onUnsupportedExpression,
+      );
 
       namedParameters[Symbol(name)] = value;
     } else {
-      var value =
-          getValue(argument, onUnsupportedExpression: onUnsupportedExpression);
+      var value = getValue(
+        argument,
+        onUnsupportedExpression: onUnsupportedExpression,
+      );
 
       positionalParameters.add(value);
     }
@@ -148,12 +163,16 @@ dynamic instantiateAnnotation(AnnotatedNode member, Type annotationType,
   String constructorName = _getConstructorName(matchingAnnotation) ?? '';
 
   // Be sure to use `originalDeclaration` so that generic parameters work.
-  final classMirror = mirrors.reflectClass(annotationType).originalDeclaration
-      as mirrors.ClassMirror;
+  final classMirror =
+      mirrors.reflectClass(annotationType).originalDeclaration
+          as mirrors.ClassMirror;
 
   try {
     var instanceMirror = classMirror.newInstance(
-        Symbol(constructorName), positionalParameters, namedParameters);
+      Symbol(constructorName),
+      positionalParameters,
+      namedParameters,
+    );
     return instanceMirror.reflectee;
   } catch (e, stacktrace) {
     throw 'Unable to instantiate annotation: $matchingAnnotation. This is '

@@ -42,10 +42,13 @@ class NodeWithMeta<TNode extends AnnotatedNode, TMeta> {
   /// The original node will be available via [node].
   /// The instantiated annotation of type `TMeta` will be available via [meta].
   NodeWithMeta(TNode node, {this.assetId})
-      : this.node = node,
-        this.metaNode = getMatchingAnnotation(node, TMeta) {
-    this._meta = instantiateAnnotation(node, TMeta,
-        onUnsupportedArgument: unsupportedArguments.add);
+    : this.node = node,
+      this.metaNode = getMatchingAnnotation(node, TMeta) {
+    this._meta = instantiateAnnotation(
+      node,
+      TMeta,
+      onUnsupportedArgument: unsupportedArguments.add,
+    );
   }
 
   /// Whether this node's metadata has arguments that could not be initialized using [getValue]
@@ -58,8 +61,9 @@ class NodeWithMeta<TNode extends AnnotatedNode, TMeta> {
   TMeta? get meta {
     if (isIncomplete) {
       throw StateError(
-          'Metadata is incomplete; unsupported arguments $unsupportedArguments. '
-          'Use `potentiallyIncompleteMeta` instead.');
+        'Metadata is incomplete; unsupported arguments $unsupportedArguments. '
+        'Use `potentiallyIncompleteMeta` instead.',
+      );
     }
     return _meta;
   }

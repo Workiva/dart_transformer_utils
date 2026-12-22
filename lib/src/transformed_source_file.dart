@@ -61,10 +61,11 @@ class TransformedSourceFile {
     _replacements.add(_Replacement(span, replacement));
   }
 
-  void iterateReplacements(
-      {onUnmodified(String string)?,
-      onRemoval(String string)?,
-      onAddition(String string)?}) {
+  void iterateReplacements({
+    onUnmodified(String string)?,
+    onRemoval(String string)?,
+    onAddition(String string)?,
+  }) {
     _replacements.sort((r1, r2) => r1.span.compareTo(r2.span));
 
     var lastEdge = 0;
@@ -73,8 +74,10 @@ class TransformedSourceFile {
         throw 'Overlapping replacement $replacement in replacements $_replacements.';
       }
 
-      var unmodifiedText =
-          sourceFile.getText(lastEdge, replacement.span.start.offset);
+      var unmodifiedText = sourceFile.getText(
+        lastEdge,
+        replacement.span.start.offset,
+      );
       var removalText = replacement.span.text;
       var additionText = replacement.newText;
 
@@ -101,8 +104,9 @@ class TransformedSourceFile {
     StringBuffer transformedSource = StringBuffer();
 
     iterateReplacements(
-        onUnmodified: transformedSource.write,
-        onAddition: transformedSource.write);
+      onUnmodified: transformedSource.write,
+      onAddition: transformedSource.write,
+    );
 
     return transformedSource.toString();
   }
@@ -120,9 +124,10 @@ class TransformedSourceFile {
     }
 
     iterateReplacements(
-        onUnmodified: (source) => writeDiff(source, 'diff-unmodified'),
-        onRemoval: (source) => writeDiff(source, 'diff-removal'),
-        onAddition: (source) => writeDiff(source, 'diff-addition'));
+      onUnmodified: (source) => writeDiff(source, 'diff-unmodified'),
+      onRemoval: (source) => writeDiff(source, 'diff-removal'),
+      onAddition: (source) => writeDiff(source, 'diff-addition'),
+    );
 
     return '''
         <!DOCTYPE html>
@@ -154,11 +159,16 @@ class TransformedSourceFile {
   }
 }
 
-SourceSpan getSpan(SourceFile sourceFile, AstNode node,
-    {bool skipCommentAndMetadata = true}) {
+SourceSpan getSpan(
+  SourceFile sourceFile,
+  AstNode node, {
+  bool skipCommentAndMetadata = true,
+}) {
   if (skipCommentAndMetadata && node is AnnotatedNode) {
     return sourceFile.span(
-        node.firstTokenAfterCommentAndMetadata.offset, node.end);
+      node.firstTokenAfterCommentAndMetadata.offset,
+      node.end,
+    );
   }
 
   return sourceFile.span(node.offset, node.end);
