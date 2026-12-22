@@ -100,16 +100,22 @@ main() {
       test('copies untyped getter', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var getter = getMethodByName(node, 'untypedGetter');
-        var expected =
-            ['get untypedGetter {', 'return "copy";', '}'].join('\n');
+        var expected = [
+          'get untypedGetter {',
+          'return "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(getter, 'return "copy";'), expected);
       });
 
       test('copies typed getter', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var getter = getMethodByName(node, 'typedGetter');
-        var expected =
-            ['String get typedGetter {', 'return "copy";', '}'].join('\n');
+        var expected = [
+          'String get typedGetter {',
+          'return "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(getter, 'return "copy";'), expected);
       });
 
@@ -119,7 +125,7 @@ main() {
         var expected = [
           'static String get staticGetter {',
           'return "copy";',
-          '}'
+          '}',
         ].join('\n');
         expectLines(copyClassMember(getter, 'return "copy";'), expected);
       });
@@ -127,8 +133,11 @@ main() {
       test('copies async getter', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var getter = getMethodByName(node, 'asyncGetter');
-        var expected = ['Future get asyncGetter async {', 'return "copy";', '}']
-            .join('\n');
+        var expected = [
+          'Future get asyncGetter async {',
+          'return "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(getter, 'return "copy";'), expected);
       });
     });
@@ -144,16 +153,22 @@ main() {
       test('copies typed setter', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var setter = getMethodByName(node, 'typedSetter');
-        var expected =
-            ['void set typedSetter(String v) {', 'c = "copy";', '}'].join('\n');
+        var expected = [
+          'void set typedSetter(String v) {',
+          'c = "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(setter, 'c = "copy";'), expected);
       });
 
       test('copies static setter', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var setter = getMethodByName(node, 'staticSetter');
-        var expected = ['static void set staticSetter(v) {', 'c = "copy";', '}']
-            .join('\n');
+        var expected = [
+          'static void set staticSetter(v) {',
+          'c = "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(setter, 'c = "copy";'), expected);
       });
     });
@@ -169,24 +184,33 @@ main() {
       test('copies typed method', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var method = getMethodByName(node, 'typedMethod');
-        var expected =
-            ['String typedMethod() {', 'c = "copy";', '}'].join('\n');
+        var expected = [
+          'String typedMethod() {',
+          'c = "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(method, 'c = "copy";'), expected);
       });
 
       test('copies static method', () {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var method = getMethodByName(node, 'staticMethod');
-        var expected =
-            ['static String staticMethod() {', 'c = "copy";', '}'].join('\n');
+        var expected = [
+          'static String staticMethod() {',
+          'c = "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(method, 'c = "copy";'), expected);
       });
 
       test('copies async method', () async {
         var node = parseAndGetSingleMember<ClassDeclaration>(classDef);
         var method = getMethodByName(node, 'asyncMethod');
-        var expected =
-            ['Future asyncMethod() async {', 'c = "copy";', '}'].join('\n');
+        var expected = [
+          'Future asyncMethod() async {',
+          'c = "copy";',
+          '}',
+        ].join('\n');
         expectLines(copyClassMember(method, 'c = "copy";'), expected);
       });
 
@@ -196,7 +220,7 @@ main() {
         var expected = [
           'String methodWithArgs(String a, {int b}) {',
           'c = "copy";',
-          '}'
+          '}',
         ].join('\n');
         expectLines(copyClassMember(method, 'c = "copy";'), expected);
       });
@@ -206,38 +230,45 @@ main() {
   group('getDeclarationsAnnotatedBy()', () {
     test('no matching declarations', () {
       var result = parseString(
-          content:
-              ['var a;', '@OtherAnnotation()', 'var b;', 'var c;'].join('\n'),
-          throwIfDiagnostics: false);
+        content: [
+          'var a;',
+          '@OtherAnnotation()',
+          'var b;',
+          'var c;',
+        ].join('\n'),
+        throwIfDiagnostics: false,
+      );
       var matches = getDeclarationsAnnotatedBy(result.unit, TestAnnotation);
       expect(matches, isEmpty);
     });
 
     test('one matching declaration', () {
       var result = parseString(
-          content: [
-            '@TestAnnotation("test")',
-            'var a;',
-            '@OtherAnnotation()',
-            'var b;',
-            'var c;'
-          ].join('\n'),
-          throwIfDiagnostics: false);
+        content: [
+          '@TestAnnotation("test")',
+          'var a;',
+          '@OtherAnnotation()',
+          'var b;',
+          'var c;',
+        ].join('\n'),
+        throwIfDiagnostics: false,
+      );
       var matches = getDeclarationsAnnotatedBy(result.unit, TestAnnotation);
       expect(matches.length, 1);
     });
 
     test('multiple matching declarations', () {
       var result = parseString(
-          content: [
-            '@TestAnnotation("test")',
-            'var a;',
-            '@OtherAnnotation()',
-            'var b;',
-            '@TestAnnotation("test")',
-            'var c;'
-          ].join('\n'),
-          throwIfDiagnostics: false);
+        content: [
+          '@TestAnnotation("test")',
+          'var a;',
+          '@OtherAnnotation()',
+          'var b;',
+          '@TestAnnotation("test")',
+          'var c;',
+        ].join('\n'),
+        throwIfDiagnostics: false,
+      );
       var matches = getDeclarationsAnnotatedBy(result.unit, TestAnnotation);
       expect(matches.length, 2);
     });
@@ -279,21 +310,28 @@ main() {
     group('throws when an annotation parameter value is unsupported:', () {
       test('a constant expression', () {
         var node = parseAndGetSingleMember('@TestAnnotation(const [])\nvar a;');
-        expect(() => instantiateAnnotation(node, TestAnnotation),
-            throwsUnsupportedError);
+        expect(
+          () => instantiateAnnotation(node, TestAnnotation),
+          throwsUnsupportedError,
+        );
       });
 
       test('an interpolated String', () {
         var node = parseAndGetSingleMember('@TestAnnotation("\$v")\nvar a;');
-        expect(() => instantiateAnnotation(node, TestAnnotation),
-            throwsUnsupportedError);
+        expect(
+          () => instantiateAnnotation(node, TestAnnotation),
+          throwsUnsupportedError,
+        );
       });
 
       test('an identifier', () {
-        var node =
-            parseAndGetSingleMember('@TestAnnotation(identifier)\nvar a;');
-        expect(() => instantiateAnnotation(node, TestAnnotation),
-            throwsUnsupportedError);
+        var node = parseAndGetSingleMember(
+          '@TestAnnotation(identifier)\nvar a;',
+        );
+        expect(
+          () => instantiateAnnotation(node, TestAnnotation),
+          throwsUnsupportedError,
+        );
       });
 
       group('(except when `onUnsupportedArgument` is specified)', () {
@@ -301,44 +339,54 @@ main() {
           Expression? unsupportedArgument;
 
           TestAnnotation instance = instantiateAnnotation(
-              parseAndGetSingleMember('@TestAnnotation(const [])\nvar a;'),
-              TestAnnotation, onUnsupportedArgument: (Expression expression) {
-            unsupportedArgument = expression;
-            return 'value to be passed to constructor instead';
-          });
+            parseAndGetSingleMember('@TestAnnotation(const [])\nvar a;'),
+            TestAnnotation,
+            onUnsupportedArgument: (Expression expression) {
+              unsupportedArgument = expression;
+              return 'value to be passed to constructor instead';
+            },
+          );
 
           expect(unsupportedArgument, isA<Expression>());
-          expect(instance.positional,
-              equals('value to be passed to constructor instead'),
-              reason:
-                  'should have passed the return value of `onUnsupportedArgument` to the constructor');
+          expect(
+            instance.positional,
+            equals('value to be passed to constructor instead'),
+            reason: 'should have passed the return value of `onUnsupportedArgument` to the constructor',
+          );
         });
 
         test('named parameter', () {
           Expression? unsupportedArgument;
 
           TestAnnotation instance = instantiateAnnotation(
-              parseAndGetSingleMember(
-                  '@TestAnnotation.namedConstructor(namedConstructorOnly: const [])\nvar a;'),
-              TestAnnotation, onUnsupportedArgument: (Expression expression) {
-            unsupportedArgument = expression;
-            return 'value to be passed to constructor instead';
-          });
+            parseAndGetSingleMember(
+              '@TestAnnotation.namedConstructor(namedConstructorOnly: const [])\nvar a;',
+            ),
+            TestAnnotation,
+            onUnsupportedArgument: (Expression expression) {
+              unsupportedArgument = expression;
+              return 'value to be passed to constructor instead';
+            },
+          );
 
           expect(unsupportedArgument, isA<NamedExpression>());
-          expect((unsupportedArgument as NamedExpression).name.label.name,
-              equals('namedConstructorOnly'));
-          expect(instance.namedConstructorOnly,
-              equals('value to be passed to constructor instead'),
-              reason:
-                  'should have passed the return value of `onUnsupportedArgument` to the constructor');
+          expect(
+            (unsupportedArgument as NamedExpression).name.label.name,
+            equals('namedConstructorOnly'),
+          );
+          expect(
+            instance.namedConstructorOnly,
+            equals('value to be passed to constructor instead'),
+            reason: 'should have passed the return value of `onUnsupportedArgument` to the constructor',
+          );
         });
       });
     });
 
     test('annotation with both named and positional parameters', () {
-      var node =
-          parseAndGetSingleMember('@TestAnnotation(1, named: 2)\nvar a;');
+      var node = parseAndGetSingleMember(
+        '@TestAnnotation(1, named: 2)\nvar a;',
+      );
       TestAnnotation instance = instantiateAnnotation(node, TestAnnotation);
       expect(instance.positional, 1);
       expect(instance.named, 2);
@@ -346,14 +394,16 @@ main() {
 
     test('instantiates an annotation using a named constructor', () {
       var node = parseAndGetSingleMember(
-          '@TestAnnotation.namedConstructor(namedConstructorOnly: true)\nvar a;');
+        '@TestAnnotation.namedConstructor(namedConstructorOnly: true)\nvar a;',
+      );
       TestAnnotation instance = instantiateAnnotation(node, TestAnnotation);
       expect(instance.namedConstructorOnly, true);
     });
 
     test('throws if the annotation cannot be constructed', () {
       var node = parseAndGetSingleMember(
-          '@TestAnnotation(1, 2, 3, 4, "way more parameters than were declared")\nvar a;');
+        '@TestAnnotation(1, 2, 3, 4, "way more parameters than were declared")\nvar a;',
+      );
       expect(() {
         instantiateAnnotation(node, TestAnnotation);
       }, throwsA(startsWith('Unable to instantiate annotation')));

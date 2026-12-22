@@ -27,8 +27,10 @@ main() {
     late TransformedSourceFile transformedFile;
 
     setUp(() {
-      testSourceFile =
-          SourceFile.fromString('0123456789', url: 'test_source_file.dart');
+      testSourceFile = SourceFile.fromString(
+        '0123456789',
+        url: 'test_source_file.dart',
+      );
       transformedFile = TransformedSourceFile(testSourceFile);
     });
 
@@ -42,8 +44,10 @@ main() {
         transformedFile.replace(testSourceFile.span(1, 2), '{replaced 1}');
         transformedFile.replace(testSourceFile.span(6, 9), '{replaced 2}');
         transformedFile.replace(testSourceFile.span(4, 6), '{replaced 3}');
-        expect(transformedFile.getTransformedText(),
-            '0{replaced 1}23{replaced 3}{replaced 2}9');
+        expect(
+          transformedFile.getTransformedText(),
+          '0{replaced 1}23{replaced 3}{replaced 2}9',
+        );
       });
 
       test('inserts text and outputs the result', () {
@@ -57,15 +61,19 @@ main() {
         transformedFile.insert(testSourceFile.location(1), '{inserted 1}');
         transformedFile.insert(testSourceFile.location(6), '{inserted 2}');
         transformedFile.insert(testSourceFile.location(4), '{inserted 3}');
-        expect(transformedFile.getTransformedText(),
-            '0{inserted 1}123{inserted 3}45{inserted 2}6789');
+        expect(
+          transformedFile.getTransformedText(),
+          '0{inserted 1}123{inserted 3}45{inserted 2}6789',
+        );
       });
 
       test('throws if sections of replaced text overlap each other', () {
         transformedFile.replace(testSourceFile.span(1, 3), '{replaced 1}');
         transformedFile.replace(testSourceFile.span(0, 2), '{replaced 2}');
-        expect(() => transformedFile.getTransformedText(),
-            throwsA(startsWith('Overlapping replacement')));
+        expect(
+          () => transformedFile.getTransformedText(),
+          throwsA(startsWith('Overlapping replacement')),
+        );
       });
     });
 
@@ -78,8 +86,10 @@ main() {
         transformedFile = TransformedSourceFile(testSourceFile);
 
         var lines1Through3 = '\nline 1\nline 2\nline 3'.allMatches(text).single;
-        lines1Through3Span =
-            testSourceFile.span(lines1Through3.start, lines1Through3.end);
+        lines1Through3Span = testSourceFile.span(
+          lines1Through3.start,
+          lines1Through3.end,
+        );
       });
 
       test('removes spans of text, removing newlines by default', () {
@@ -110,44 +120,50 @@ main() {
     });
 
     group('iterateReplacements()', () {
-      test('iterates through the replacements using the specified callbacks',
-          () {
-        var unmodifieds = [];
-        var additions = [];
-        var removals = [];
+      test(
+        'iterates through the replacements using the specified callbacks',
+        () {
+          var unmodifieds = [];
+          var additions = [];
+          var removals = [];
 
-        var all = [];
+          var all = [];
 
-        transformedFile.remove(testSourceFile.span(2, 3));
-        transformedFile.remove(testSourceFile.span(8, 9));
-        transformedFile.insert(testSourceFile.location(1), '{inserted 1}');
-        transformedFile.insert(testSourceFile.location(7), '{inserted 2}');
-        transformedFile.replace(testSourceFile.span(5, 7), '{replaced 1}');
-        transformedFile.replace(testSourceFile.span(0, 1), '{replaced 2}');
+          transformedFile.remove(testSourceFile.span(2, 3));
+          transformedFile.remove(testSourceFile.span(8, 9));
+          transformedFile.insert(testSourceFile.location(1), '{inserted 1}');
+          transformedFile.insert(testSourceFile.location(7), '{inserted 2}');
+          transformedFile.replace(testSourceFile.span(5, 7), '{replaced 1}');
+          transformedFile.replace(testSourceFile.span(0, 1), '{replaced 2}');
 
-        transformedFile.iterateReplacements(onUnmodified: (text) {
-          unmodifieds.add(text);
-          all.add(text);
-        }, onRemoval: (text) {
-          removals.add(text);
-          all.add(text);
-        }, onAddition: (text) {
-          additions.add(text);
-          all.add(text);
-        });
+          transformedFile.iterateReplacements(
+            onUnmodified: (text) {
+              unmodifieds.add(text);
+              all.add(text);
+            },
+            onRemoval: (text) {
+              removals.add(text);
+              all.add(text);
+            },
+            onAddition: (text) {
+              additions.add(text);
+              all.add(text);
+            },
+          );
 
-        expect(unmodifieds, equals(['1', '34', '7', '9']));
-        expect(
+          expect(unmodifieds, equals(['1', '34', '7', '9']));
+          expect(
             additions,
             equals([
               '{replaced 2}',
               '{inserted 1}',
               '{replaced 1}',
-              '{inserted 2}'
-            ]));
-        expect(removals, equals(['0', '2', '56', '8']));
+              '{inserted 2}',
+            ]),
+          );
+          expect(removals, equals(['0', '2', '56', '8']));
 
-        expect(
+          expect(
             all,
             equals([
               '0', // -  removal
@@ -161,10 +177,12 @@ main() {
               '{inserted 2}', // +  addition
               '7', //    unmodified
               '8', // -  removal
-              '9' //    unmodified
+              '9', //    unmodified
             ]),
-            reason: 'should have called all parts in the right order');
-      });
+            reason: 'should have called all parts in the right order',
+          );
+        },
+      );
     });
 
     group('getHtmlDiff()', () {
@@ -180,33 +198,40 @@ main() {
 
         expect(html, matches(RegExp(r'^\s*<\!DOCTYPE html>\s*<html>')));
         expect(
-            html,
-            contains('<title>Transformer Diff - '
-                'test_source_file.dart'
-                '</title>'));
+          html,
+          contains(
+            '<title>Transformer Diff - '
+            'test_source_file.dart'
+            '</title>',
+          ),
+        );
         expect(
-            html,
-            contains('<pre>'
-                '<span class="diff-removal">0</span>'
-                '<span class="diff-addition">{replaced 2}</span>'
-                '<span class="diff-addition">{inserted 1}</span>'
-                '<span class="diff-unmodified">1</span>'
-                '<span class="diff-removal">2</span>'
-                '<span class="diff-unmodified">34</span>'
-                '<span class="diff-removal">56</span>'
-                '<span class="diff-addition">{replaced 1}</span>'
-                '<span class="diff-addition">{inserted 2}</span>'
-                '<span class="diff-unmodified">7</span>'
-                '<span class="diff-removal">8</span>'
-                '<span class="diff-unmodified">9</span>'
-                '</pre>'));
+          html,
+          contains(
+            '<pre>'
+            '<span class="diff-removal">0</span>'
+            '<span class="diff-addition">{replaced 2}</span>'
+            '<span class="diff-addition">{inserted 1}</span>'
+            '<span class="diff-unmodified">1</span>'
+            '<span class="diff-removal">2</span>'
+            '<span class="diff-unmodified">34</span>'
+            '<span class="diff-removal">56</span>'
+            '<span class="diff-addition">{replaced 1}</span>'
+            '<span class="diff-addition">{inserted 2}</span>'
+            '<span class="diff-unmodified">7</span>'
+            '<span class="diff-removal">8</span>'
+            '<span class="diff-unmodified">9</span>'
+            '</pre>',
+          ),
+        );
         expect(html, matches(RegExp(r'</html>\s*$')));
       });
     });
   });
 
   group('getSpan()', () {
-    const String source = '\n'
+    const String source =
+        '\n'
         '/// Doc comment\n'
         '@Annotation\n'
         'class Node {}\n';
@@ -216,25 +241,25 @@ main() {
 
     setUp(() {
       sourceFile = SourceFile.fromString(source);
-      node = parseString(content: source, throwIfDiagnostics: false)
-          .unit
-          .declarations
-          .single;
+      node = parseString(
+        content: source,
+        throwIfDiagnostics: false,
+      ).unit.declarations.single;
     });
 
-    test(
-        'returns a SourceSpan for a node, skipping its doc comments and meta by default',
-        () {
+    test('returns a SourceSpan for a node, skipping its doc comments and meta by default', () {
       var span = getSpan(sourceFile, node);
       expect(span.start.offset, equals(source.indexOf('class')));
       expect(span.end.offset, equals(source.indexOf('}') + 1));
     });
 
-    test('returns a SourceSpan for a node, including its doc comments and meta',
-        () {
-      var span = getSpan(sourceFile, node, skipCommentAndMetadata: false);
-      expect(span.start.offset, equals(source.indexOf('///')));
-      expect(span.end.offset, equals(source.indexOf('}') + 1));
-    });
+    test(
+      'returns a SourceSpan for a node, including its doc comments and meta',
+      () {
+        var span = getSpan(sourceFile, node, skipCommentAndMetadata: false);
+        expect(span.start.offset, equals(source.indexOf('///')));
+        expect(span.end.offset, equals(source.indexOf('}') + 1));
+      },
+    );
   });
 }

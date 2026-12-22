@@ -26,18 +26,24 @@ import 'package:source_span/source_span.dart';
 Uri assetIdToPackageUri(AssetId id) {
   if (!id.path.startsWith('lib/')) return Uri(path: id.path);
   return Uri(
-      scheme: 'package',
-      path: path.url.join(id.package, id.path.replaceFirst('lib/', '')));
+    scheme: 'package',
+    path: path.url.join(id.package, id.path.replaceFirst('lib/', '')),
+  );
 }
 
 /// Returns a [SourceSpan] spanning from the beginning to the end of the given
 /// [node]. The preceding comment and metadata will be excluded if
 /// [skipCommentAndMetadata] is true.
-SourceSpan getSpanForNode(SourceFile sourceFile, AstNode node,
-    {bool skipCommentAndMetadata = true}) {
+SourceSpan getSpanForNode(
+  SourceFile sourceFile,
+  AstNode node, {
+  bool skipCommentAndMetadata = true,
+}) {
   if (skipCommentAndMetadata && node is AnnotatedNode) {
     return sourceFile.span(
-        node.firstTokenAfterCommentAndMetadata.offset, node.end);
+      node.firstTokenAfterCommentAndMetadata.offset,
+      node.end,
+    );
   }
 
   return sourceFile.span(node.offset, node.end);
